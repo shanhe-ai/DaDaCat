@@ -1,0 +1,22 @@
+name: English · Feature request
+description: Suggest a change that would make DaDaCat easier or more fun to use
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This request is public.** Omit logs, real keystrokes, passwords, tokens and account details.
+        [Report security and privacy issues privately](https://github.com/shanhe-ai/DaDaCat/security/advisories/new). Keep details out of this form.
+  - type: textarea
+    id: scenario
+    attributes:
+      label: When would this help?
+      description: Describe what you were doing and what was difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What would you like the cat to do?
+      description: Describe an action, what should trigger it or a setting you would like to use.
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+{ "_说明": "每只猫的 id 用于保存选择，name 是菜单名称。assets 为各尺寸的素材目录。place 将基础画面坐标 (x, y) 映射到参考猫 ref 的坐标 (k·x + dx, k·y + dy)。切换时优先使用 transitions 中的成对动画，其次拼接两只猫的 walk 片段，缺少素材时使用叠化。",
+  "default": "orange",
+  "ref": { "id": "orange", "frameW": 840, "frameH": 800 },
+  "cats": [
+    { "id": "orange",  "name": "橘猫",   "assets": { "l": ["assets-v6"], "m": ["assets-v6"], "s": ["assets-v6"], "p": ["assets-v6"] }, "petting": "assets-pet/orange", "walk": "assets-trans/walk/orange" },
+    { "id": "ragdoll", "name": "布偶猫", "assets": { "l": ["assets-ragdoll"], "m": ["assets-ragdoll"], "s": ["assets-ragdoll"], "p": ["assets-ragdoll"] }, "petting": "assets-pet/ragdoll", "walk": "assets-trans/walk/ragdoll",
+      "place": { "k": 1.0487, "dx": -19.72, "dy": -96.91 } },
+    { "id": "silver",  "name": "银渐层", "assets": { "l": ["assets-silver"], "m": ["assets-silver"], "s": ["assets-silver"], "p": ["assets-silver"] }, "petting": "assets-pet/silver", "walk": "assets-trans/walk/silver",
+      "place": { "k": 1.0535, "dx": -21.96, "dy": -97.12 } }
+  ],
+  "transitions": [{ "from": "orange", "to": "ragdoll", "dir": "assets-trans/o2r" }, { "from": "ragdoll", "to": "orange", "dir": "assets-trans/r2o" }] }

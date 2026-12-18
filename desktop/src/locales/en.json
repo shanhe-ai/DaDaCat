@@ -1,0 +1,35 @@
+{
+  "title": "DaDaCat",
+  "cats": { "orange": "Orange Tabby", "ragdoll": "Ragdoll", "silver": "Silver Shaded" },
+  "menu": {
+    "language": "Language", "auto": "Follow system",
+    "globalKeys": "Type along in other apps", "permission": "Allow Input Monitoring…",
+    "retry": "Keyboard listener unavailable. Retry", "guide": "Input Monitoring…",
+    "assets": "Couldn’t load the cat. Check the animation files.", "reload": "Reload", "loading": "Loading…",
+    "clip": "Animate cat switches", "size": "Size",
+    "sizes": { "p": "Compact", "s": "Small", "m": "Medium", "l": "Large" },
+    "drag": "Drag behavior", "carry": "Pick up the cat", "pan": "Move the cat and keyboard together",
+    "move": "Move", "moveNext": "Move on next drag", "moveHint": "Or hold {key} while dragging",
+    "home": "Reset to bottom right", "wand": "Wand toy", "pet": "Pet the cat", "follow": "Follow the pointer",
+    "keys": "Show keystrokes on screen", "lock": "Click through the cat",
+    "sound": "Sound", "volume": "Volume", "volumes": { "s": "Low", "m": "Medium", "l": "High" },
+    "show": "Show cat", "hide": "Hide cat", "quit": "Quit"
+  },
+  "guide": {
+    "title": "Let your cat type along",
+    "privacy": "Input Monitoring lets the cat respond to keys in other apps. Keystrokes stay on this Mac and are never logged or uploaded. On-screen keys are off by default.",
+    "step1": "Open Input Monitoring using the button below.",
+    "step2": "Turn on {name}. If it’s missing, click + to add it.",
+    "step3": "Use Touch ID or your password if macOS asks.",
+    "done": "You’re all set. Try typing in another app.",
+    "later": "Not now", "go": "Open System Settings", "close": "Close",
+    "above": "Drag {name} into the list above",
+    "drag": "Drag {name} into Input Monitoring",
+    "enable": "Turn on {name} in Input Monitoring",
+    "listed": "Already listed? Just turn it on.",
+    "add": "You can also click + and select {name}.",
+    "wrongPage": "Can’t find Input Monitoring?", "closed": "Settings closed?",
+    "slow": "Still no response?", "restart": "Restart DaDaCat",
+    "moved": "Moved the app by mistake? Press Command + Z in Finder to put it back."
+  }
+}

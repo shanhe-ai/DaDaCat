@@ -1,0 +1,27 @@
+/* 哒哒猫 · 互动层的样式（interact.next.js 自己会把这个文件挂上，不用改 html） */
+
+/* 画逗猫棒、吊着的猫、星星、"啪"的那一层：盖满窗口，不挡鼠标 */
+#tci-overlay {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100vw; height: 100vh;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* 拿着逗猫棒：鼠标箭头藏起来，把手画在鼠标上（按钮上照常显示箭头，好点它放下） */
+html.tci-wand, html.tci-wand * { cursor: none !important; }
+html.tci-wand #tci-wand-btn, html.tci-wand .toolbar, html.tci-wand .toolbar * { cursor: default !important; }
+
+/* 鼠标在头上：小手；在猫身上：抓 */
+html.tci-hand, html.tci-hand * { cursor: grab !important; }
+html.tci-grab, html.tci-grab * { cursor: grabbing !important; }
+html.tci-grab, html.tci-grab body { user-select: none; -webkit-user-select: none; }
+
+/* 没有工具栏时，按钮自己浮在左下角 */
+#tci-wand-btn.tci-float {
+  position: fixed;
+  left: 16px; bottom: 16px;
+  z-index: 6;
+}
+#tci-wand-btn.on { font-weight: 600; }

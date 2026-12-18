@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>DaDaCat</title>
+<link rel="stylesheet" href="/__desk/guide.css"></head>
+<body data-st="ask">
+<main>
+  <h1 data-msg="title"></h1>
+  <p class="say" data-msg="privacy"></p>
+  <ol>
+    <li><i aria-hidden="true">1</i><span data-msg="step1"></span></li>
+    <li><i aria-hidden="true">2</i><span data-msg="step2"></span></li>
+    <li><i aria-hidden="true">3</i><span data-msg="step3"></span></li>
+  </ol>
+  <div class="done" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg><p data-msg="done"></p></div>
+</main>
+<footer><button id="later" data-msg="later"></button><button id="go" class="main" data-msg="go"></button></footer>
+<section class="board">
+  <button id="x">×</button>
+  <div class="row">
+    <div id="icon" draggable="true"><img id="img" alt="" draggable="false"><b class="name"></b></div>
+    <svg class="up" viewBox="0 0 24 40" aria-hidden="true"><path d="M12 38V4M3 13l9-9 9 9"/></svg>
+    <div class="text">
+      <p class="big" id="big"></p>
+      <p class="mid" id="mid"></p>
+      <p class="tiny" id="tiny"></p>
+    </div>
+  </div>
+  <div class="more" id="rowOpen"><span id="openText"></span><button id="again" data-msg="go"></button></div>
+  <div class="more" id="rowSlow"><span data-msg="slow"></span><button id="restart" data-msg="restart"></button></div>
+  <div class="more" id="rowMoved"><span data-msg="moved"></span></div>
+  <div class="done" role="status"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg><p data-msg="done"></p></div>
+</section>
+<script src="/__desk/guide.js"></script>
+</body></html>

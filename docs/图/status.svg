@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="372" height="26" viewBox="0 0 372 26" role="img" aria-labelledby="title">
+  <title id="title">Source preview · Code MIT · AI assets CC BY-NC 4.0</title>
+  <g font-family="Verdana, Geneva, sans-serif" font-size="11.5" font-weight="600">
+    <rect x="0" y="1" width="131" height="24" rx="7" fill="#ffebd5"/>
+    <circle cx="14" cy="13" r="3.5" fill="#b45309"/>
+    <text x="24" y="17" fill="#78350f">Source preview</text>
+    <rect x="138" y="1" width="85" height="24" rx="7" fill="#d9f2ed"/>
+    <text x="180.5" y="17" fill="#115e59" text-anchor="middle">Code · MIT</text>
+    <rect x="230" y="1" width="142" height="24" rx="7" fill="#e7eaf6"/>
+    <text x="301" y="17" fill="#333e6b" text-anchor="middle">Art · CC BY-NC 4.0</text>
+  </g>
+</svg>

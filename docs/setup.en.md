@@ -1,0 +1,107 @@
+# Run DaDaCat from source
+
+[简体中文](源码运行.md) · **English** · [日本語](setup.ja.md)
+
+[Home](../README.en.md) · [Desktop shortcut](#desktop-shortcut) · [Language](#language) · [macOS](#macos) · [Windows](#windows) · [Permissions and local data](#permissions-and-local-data) · [Uninstall](#quit-and-uninstall)
+
+This source preview includes Orange Tabby, Ragdoll and Silver Shaded. All three cats work offline after setup.
+
+## Before you start
+
+1. [Download the source ZIP](https://github.com/shanhe-ai/DaDaCat/archive/refs/heads/main.zip) and extract it to a folder you can keep. If you already have the source, use that copy. Quit any running instance of DaDaCat.
+2. Install [Node.js](https://nodejs.org/) 22.12 or newer with npm. Use macOS 13 or later, or Windows 10/11 with x64 Node.js. On Mac, check for [Command Line Tools](#macos) first.
+3. Open a terminal in the project folder containing `desktop/` and `typingcat/`. Use a regular user account. Keep your system’s security protections enabled.
+
+## Desktop shortcut
+
+**Using an AI assistant?** Copy this request into an assistant with access to your local files and terminal. It can follow the [project instructions](../AGENTS.md) and set up the shortcut for you. Handle system dialogs and Mac permissions yourself.
+
+```text
+Get DaDaCat only from https://github.com/shanhe-ai/DaDaCat
+First, read AGENTS.md and docs/setup.en.md in that repository.
+Explain the install location, downloads and permissions in English.
+Wait for my consent before installing from source. Create a desktop shortcut
+named 哒哒猫 with the orange cat icon. Launch the app and report what you verified.
+```
+
+**Installing it yourself?** Run these commands in order. Stop if a step fails.
+
+```bash
+cd desktop
+npm run check:platform
+npm ci --include=dev --ignore-scripts
+npm run setup:desktop
+npm start
+```
+
+The platform check runs before any downloads. Keep `--include=dev` so npm installs Electron even in production environments. Setup verifies the Electron download against its SHA-256 checksum, extracts it into `desktop/node_modules/electron/dist/` and creates the shortcut. On Mac it also compiles two helpers.
+
+The launcher waits up to 30 seconds for the app to report its status. If it times out or finds another instance, check the menu bar or system tray before trying again. Once the cat appears, use dummy text in another app to check whether the cat types along.
+
+- **Reopen** by double-clicking the orange cat named **哒哒猫** on your desktop. The shortcut points to the local Mac app or the project’s Electron runtime on Windows. **Keep the project folder and its dependencies in place.**
+- **Restore the shortcut** by running `npm run shortcut` in `desktop/` if this version already works. Existing shortcuts to the same project are reused. If there’s a conflict, check the old item’s target before moving it. A normal `npm start` leaves the desktop unchanged.
+- **Update** by quitting the app, backing up local changes, updating the source and repeating the setup steps. If an older shortcut remains, verify that 哒哒猫 launches and check the old shortcut’s target before removing it. A runtime update can rebuild the Mac app. Check Input Monitoring and your keycap setting after an upgrade.
+
+## Language
+
+Right-click your cat or click the cat icon in the menu bar or system tray. Choose **Language** (语言 or 言語), then **Follow system**, **简体中文**, **English** or **日本語**. Your choice takes effect immediately and is saved locally. If none of your preferred system languages are supported, the app uses English. The shortcut and Mac permission entry keep the name **哒哒猫**.
+
+To change only DaDaCat’s terminal messages, set `DADACAT_LANG` to `en`, `ja` or `zh-CN` before running the setup commands. For example, use `export DADACAT_LANG=en` in zsh or `$env:DADACAT_LANG = 'en'` in PowerShell. This setting applies to the current shell and its child processes.
+
+## Run without a shortcut
+
+For development, run these commands from the project root. Stay in `desktop/` and continue with the steps for your system. Skip this section if you already used `setup:desktop`.
+
+```bash
+cd desktop
+npm run check:platform
+npm ci --include=dev --ignore-scripts
+npm run fetch:electron
+npm run setup
+```
+
+## macOS
+
+**macOS 13 or later.** Development focuses on Apple silicon. Native Intel testing is pending. Run `xcode-select -p` to check for Command Line Tools. If they’re missing, run `xcode-select --install` yourself and follow the onscreen instructions before continuing.
+
+For a desktop icon, use [Desktop shortcut](#desktop-shortcut). If you chose [Run without a shortcut](#run-without-a-shortcut), compile the keyboard and window-position helpers and launch the app.
+
+```bash
+zsh native/mac-keytap/build.sh
+zsh native/mac-winpos/build.sh
+npm start
+```
+
+First launch creates a locally signed `desktop/out/哒哒猫.app`. You can double-click it directly. If you moved the project, rebuild it with `npm run app` in the new `desktop/` directory and check your shortcut.
+
+## Windows
+
+**Windows 10/11 x64.** Testing on a physical Windows PC is pending. Use [Desktop shortcut](#desktop-shortcut) to set up the icon. If you chose [Run without a shortcut](#run-without-a-shortcut), run the following in `desktop/` each time.
+
+```powershell
+npm start
+```
+
+If PowerShell blocks the npm script, use `npm.cmd` in place of `npm`. If the native `uiohook-napi` component is missing, check the architecture and completed installation steps. Other apps running as administrator may not trigger the cat. Keep DaDaCat at normal user privileges.
+
+## Permissions and local data
+
+- **Mac Input Monitoring.** To let the cat follow typing in other apps, enable **哒哒猫** yourself under **System Settings → Privacy & Security → Input Monitoring**. The cat menu has an Input Monitoring guide. If you skip this, you can still drag and pet the cat and use the wand.
+- **Show keystrokes on screen** is off by default for new users. These keycaps can reveal input to people watching your screen. Turn them off before recording, sharing your screen or entering passwords and codes. Some sensitive fields may still send key events.
+- **Type along in other apps** controls global keyboard input. Turn it off or quit the app to stop listening. Hiding keycaps alone keeps the typing animation active.
+- **Local storage** includes your language, cat, position, size, options and cached head positions from the animation. The app does not log or upload keystrokes. Setup needs internet access to download dependencies and Electron.
+
+[Keyboard events](../desktop/src/keys.js) · [Mac helper](../desktop/native/mac-keytap/mac-keytap.c) · [Settings](../desktop/src/settings.js) · [Network rules](../desktop/src/scheme.js)
+
+## Quit and uninstall
+
+The cat runs independently of your terminal and AI assistant. Click the cat icon in the menu bar or system tray and choose **Quit**. After restarting your computer, open DaDaCat manually.
+
+To uninstall, quit first. Back up any local changes you want to keep. Check that the desktop shortcut points to this project, then remove the shortcut and the project folder. On Mac, revoke Input Monitoring in System Settings yourself. If you also want to remove settings, check whether another build uses the same folder first.
+
+| System | Settings folder |
+| --- | --- |
+| Mac | `~/Library/Application Support/typingcat-desktop` |
+| Windows | `%APPDATA%\typingcat-desktop` |
+
+[Report an issue](https://github.com/shanhe-ai/DaDaCat/issues) · [Report a security concern privately](../SECURITY.md#english) · [Build instructions (Chinese)](构建安装包.md)

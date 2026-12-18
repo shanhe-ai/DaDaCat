@@ -1,0 +1,39 @@
+name: 简体中文 · 使用问题或故障
+description: 反馈启动、打字、跟随鼠标或切换猫咪时的问题
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **这是公开页面。** 请使用虚构文字，不要附日志、真实按键、密码、令牌或账户信息。
+        安全或隐私问题请[私下报告](https://github.com/shanhe-ai/DaDaCat/security/advisories/new)，不要在这里写细节。
+  - type: input
+    id: environment
+    attributes:
+      label: 使用环境
+      description: 系统版本、芯片架构、项目版本或提交号、界面语言
+      placeholder: macOS 26，Apple 芯片，源码预览版，简体中文
+    validations:
+      required: true
+  - type: dropdown
+    id: cat
+    attributes:
+      label: 出问题的猫
+      options:
+        - 与猫无关或全部
+        - 橘猫
+        - 布偶猫
+        - 银渐层
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 怎么复现
+      description: 从打开应用开始，写明操作顺序、相关开关以及是否每次出现
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期望和实际结果
+      description: 说明希望看到的动作和实际发生的现象。贴图前请遮住个人信息
+    validations:
+      required: true

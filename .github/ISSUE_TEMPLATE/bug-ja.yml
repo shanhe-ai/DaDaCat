@@ -1,0 +1,39 @@
+name: 日本語 · 不具合の報告
+description: 起動、タイピング、マウスの追従、猫の切り替えに関する問題を報告します
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **ここに書いた内容は公開されます。** 例には架空の文字列を使い、ログ、実際のキー入力、パスワード、トークン、アカウント情報 は含めないでください。
+        セキュリティやプライバシーに関する問題は、ここに詳細を書かずに[非公開で報告](https://github.com/shanhe-ai/DaDaCat/security/advisories/new)してください。
+  - type: input
+    id: environment
+    attributes:
+      label: 利用環境
+      description: OS のバージョン、CPU の種類、アプリのバージョンまたはコミット ID、表示言語
+      placeholder: macOS 26、Apple シリコン、ソースプレビュー版、日本語
+    validations:
+      required: true
+  - type: dropdown
+    id: cat
+    attributes:
+      label: 問題が起きた猫
+      options:
+        - すべての猫、または猫の種類に関係なし
+        - 茶トラ
+        - ラグドール
+        - シルバーシェーデッド
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 再現手順
+      description: 起動からの操作、関連する設定、問題が起きる頻度を教えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 期待した動作と実際の動作
+      description: 猫にどう反応してほしかったか、実際にどうなったかを教えてください。スクリーンショットでは個人情報を隠してください。
+    validations:
+      required: true

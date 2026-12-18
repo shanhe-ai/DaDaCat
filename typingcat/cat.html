@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaDaCat</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-bg="wall">
+  <div class="toolbar" role="toolbar" data-i18n-label="controls">
+    <div class="group" role="group" data-i18n-label="background">
+      <button type="button" data-bg-btn="wall" data-i18n="wall"></button>
+      <button type="button" data-bg-btn="light" data-i18n="light"></button>
+      <button type="button" data-bg-btn="dark" data-i18n="dark"></button>
+      <button type="button" data-bg-btn="checker" data-i18n="checker"></button>
+    </div>
+    <div class="group">
+      <button type="button" id="keys-toggle" aria-pressed="false" data-i18n="keys" data-i18n-title="keysTip" aria-describedby="keys-tip"></button>
+      <span id="keys-tip" hidden data-i18n="keysTip"></span>
+    </div>
+    <div class="group">
+      <button type="button" id="follow-toggle" aria-pressed="false" data-i18n="follow" data-i18n-title="followTip" disabled hidden></button>
+    </div>
+    <div class="group" role="group" data-i18n-label="catSize">
+      <button type="button" data-size-btn="p" data-i18n="compact" data-i18n-title="compactTip"></button>
+      <button type="button" data-size-btn="s" data-i18n="small"></button>
+      <button type="button" data-size-btn="m" data-i18n="medium"></button>
+      <button type="button" data-size-btn="l" data-i18n="large"></button>
+    </div>
+    <label class="group language">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+        <circle cx="10" cy="10" r="8.5"/><ellipse cx="10" cy="10" rx="3.5" ry="8.5"/><path d="M1.5 10h17"/>
+      </svg>
+      <select id="language-picker" data-i18n-label="language" data-i18n-title="language">
+        <option value="auto" data-i18n="auto"></option>
+        <option value="zh-CN" lang="zh-CN">简体中文</option>
+        <option value="en" lang="en">English</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </label>
+  </div>
+
+  <main>
+    <textarea id="box" spellcheck="false" data-i18n-label="tryBox" data-i18n-placeholder="tryText"></textarea>
+    <p class="hint"><span id="trial-note" data-prefix=""></span> <span data-i18n="anyKey"></span><span id="source"></span></p>
+  </main>
+
+  <canvas id="cat" data-i18n-label="app"></canvas>
+  <div id="keypop" aria-hidden="true"></div>
+  <div id="loading" role="status"></div>
+  <div id="debug" hidden></div>
+
+  <script src="i18n.js"></script>
+  <script src="sound.js"></script>
+  <script src="keypop.js"></script>
+  <script src="framepack.js"></script>
+  <script src="player.js"></script>
+  <script src="interact.js"></script>
+  <script src="petting.js"></script>
+</body>
+</html>

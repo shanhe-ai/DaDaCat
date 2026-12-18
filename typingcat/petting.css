@@ -1,0 +1,22 @@
+/* 撸猫层（P3a）：petting.next.js 自己读这个文件 */
+#pet-layer {
+  position: fixed;
+  left: 0; top: 0;
+  pointer-events: none; /* 不接鼠标：事件挂在 window 上，不挡输入框 */
+  z-index: 3;           /* 和打字的猫（#cat）同一层，排在它后面所以盖在它上面 */
+}
+html.pet-hand, html.pet-hand body { cursor: grab; }
+html.pet-grab, html.pet-grab body { cursor: grabbing; }
+#pet-zones {
+  position: fixed;
+  pointer-events: none;
+  z-index: 4;
+}
+#pet-debug {
+  position: fixed;
+  left: 12px; bottom: 28px;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+  color: var(--muted, #666);
+  z-index: 6;
+}
+#pet-debug[hidden] { display: none; }

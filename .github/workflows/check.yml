@@ -1,0 +1,60 @@
+name: Source checks
+
+'on':
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22.12.0'
+          package-manager-cache: false
+      - name: Validate the source release
+        run: node scripts/check-release.mjs
+      - name: Check JavaScript and Python syntax
+        run: |
+          git ls-files -z '*.js' '*.mjs' '*.cjs' | xargs -0 -n1 node --check
+          git ls-files -z '*.py' | xargs -0 -r python3 -m py_compile
+      - name: Run offline tests with simulated input
+        run: npm --prefix desktop test
+
+  desktop:
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm run check:platform
+      - name: Include Electron even when development dependencies are omitted by default
+        env:
+          NODE_ENV: production
+        run: npm ci --include=dev --ignore-scripts
+      - run: npm run fetch:electron
+      - run: npm run setup
+      - run: npm test
+      - name: Test shortcuts in temporary folders and render using synthetic input
+        run: npm run verify:desktop

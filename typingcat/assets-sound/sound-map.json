@@ -1,0 +1,24 @@
+{
+  "_说明": [
+    "哒哒猫的声音表。以后换声音只改这个文件（新声音放进这个文件夹，写上文件名、改 onset）。",
+    "不要哪个声音，就把那一项整个删掉：程序不报错，只是不出声。",
+    "gain 音量 0–1；file 文件；onset 文件开头到声音真正起来的秒数（程序会提前这么多开始放）。",
+    "frame 片子里声音该起来的帧（从 0 数，每秒 24 帧）：hiss 张嘴。换猫两只对着哈气的帧不写在这里，读过场清单的 marks。",
+    "fadeIn / fadeOut 循环声音淡入、淡出几秒。",
+    "tap 打字声，爪子落键那一下响：files 有几个就随机挑（不连着用同一个）；rate 播放速度在这两个数之间随机；db 音量上下随机这么多分贝；voices 最多叠几下；minGapMs 两下隔得比它还近就丢掉后一下；lateMs 晚了这么多毫秒以上就不响。"
+  ],
+  "fps": 24,
+  "volumes": { "s": 0.45, "m": 0.75, "l": 1.0 },
+  "cues": {
+    "tap":      { "gain": 1.0, "rate": [0.94, 1.06], "db": 1.5, "voices": 4, "minGapMs": 25, "lateMs": 80,
+                  "cats": { "any": { "files": [ { "file": "tap-1.wav", "onset": 0.011 },
+                                                { "file": "tap-2.wav", "onset": 0.008 },
+                                                { "file": "tap-3.wav", "onset": 0.009 } ] } } },
+    "hiss":     { "gain": 0.7, "cats": { "orange":  { "file": "hiss-orange.m4a",  "onset": 0.085, "frame": 30 },
+                                         "ragdoll": { "file": "hiss-ragdoll.m4a", "onset": 0.07,  "frame": 17 } } },
+    "hissBoth": { "gain": 0.7, "cats": { "any":     { "file": "hiss-both.m4a",    "onset": 0.095 } } },
+    "purr":     { "gain": 1.0, "loop": true, "fadeIn": 0.25, "fadeOut": 0.3,
+                  "cats": { "orange":  { "file": "purr-orange.wav" },
+                            "ragdoll": { "file": "purr-ragdoll.wav" } } }
+  }
+}

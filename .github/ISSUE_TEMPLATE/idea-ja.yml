@@ -1,0 +1,22 @@
+name: 日本語 · 機能の提案
+description: DaDaCat をもっと便利に、楽しく使うためのアイデアをお寄せください
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **ここに書いた内容は公開されます。** ログ、実際のキー入力、パスワード、トークン、アカウント情報 は含めないでください。
+        セキュリティやプライバシーに関する問題は、ここに詳細を書かずに[非公開で報告](https://github.com/shanhe-ai/DaDaCat/security/advisories/new)してください。
+  - type: textarea
+    id: scenario
+    attributes:
+      label: どんな場面で困りましたか？
+      description: 何をしようとして、どこで困ったかを教えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: 猫にどんな動きをしてほしいですか？
+      description: 具体的な動き、反応してほしいタイミング、追加したい設定などを教えてください。
+    validations:
+      required: true

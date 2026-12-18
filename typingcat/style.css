@@ -1,0 +1,187 @@
+:root {
+  --fg: #2b2f38;
+  --muted: rgba(43, 47, 56, 0.55);
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-line: rgba(0, 0, 0, 0.12);
+  --accent: #e8964a;
+}
+body[data-bg="dark"] {
+  --fg: #e8eaf0;
+  --muted: rgba(232, 234, 240, 0.55);
+  --panel: rgba(40, 44, 54, 0.72);
+  --panel-line: rgba(255, 255, 255, 0.16);
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  color: var(--fg);
+  overflow: hidden;
+  background: #cfd8e8;
+}
+:lang(ja) body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+}
+body[data-bg="wall"] {
+  background:
+    radial-gradient(ellipse at 20% 15%, #f7d9c4 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 30%, #c4d7f0 0%, transparent 55%),
+    linear-gradient(160deg, #e8d7ef 0%, #cfe0ef 100%);
+}
+body[data-bg="light"] { background: #f4f4f2; }
+body[data-bg="dark"] { background: #1e2127; }
+body[data-bg="checker"] {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(45deg, #cfcfcf 25%, transparent 25%, transparent 75%, #cfcfcf 75%),
+    linear-gradient(45deg, #cfcfcf 25%, transparent 25%, transparent 75%, #cfcfcf 75%);
+  background-size: 24px 24px;
+  background-position: 0 0, 12px 12px;
+}
+
+.toolbar {
+  position: fixed;
+  top: 12px; right: 12px;
+  display: flex; gap: 10px;
+  flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 24px); /* 窄窗口：整组换行，按钮上的字不折行（过场 T2） */
+  max-height: 32vh; overflow-y: auto;
+  z-index: 5;
+}
+.group {
+  display: flex;
+  max-width: 100%; flex-wrap: wrap;
+  padding: 3px;
+  gap: 2px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 9px;
+  backdrop-filter: blur(8px);
+}
+.group button {
+  font: inherit; font-size: 13px;
+  color: var(--fg);
+  background: transparent;
+  border: 0; border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+}
+.language { order: 1; align-items: center; padding-left: 9px; }
+.language select {
+  background: transparent; color: var(--fg); font: inherit; font-size: 13px;
+  padding: 3px 6px; border: 0; border-radius: 6px; cursor: pointer;
+}
+body[data-bg="dark"] .language select { color-scheme: dark; }
+.group :focus-visible { outline: 2px solid var(--fg); outline-offset: -2px; }
+.group button:hover { background: rgba(127, 127, 127, 0.15); }
+.group button:disabled { opacity: 0.4; cursor: default; background: transparent; }
+.group button.on { background: var(--accent); color: #29211a; }
+
+main {
+  position: fixed; inset: calc(var(--toolbar-bottom, 96px) + 14px) var(--stage-width, 0px) 20px 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 8px;
+  padding: 0 16px;
+}
+#box {
+  width: min(560px, 100%);
+  height: min(260px, 40vh);
+  resize: none;
+  padding: 14px 16px;
+  font: inherit; font-size: 17px;
+  color: var(--fg);
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+  outline: none;
+}
+#box:focus { border-color: var(--accent); }
+#box::placeholder { color: var(--muted); }
+.hint {
+  margin: 0; width: min(560px, 100%); max-height: 24vh; overflow-y: auto;
+  padding: 6px 10px; font-size: 12px; line-height: 1.6; color: var(--fg);
+  background: var(--panel); border-radius: 9px; overflow-wrap: anywhere;
+}
+@media (max-width: 800px), (max-height: 600px) {
+  .toolbar { gap: 5px; }
+  .group button { padding: 3px 6px; }
+  main { padding: 0 12px; }
+  #box { height: 26vh; }
+}
+
+@media (max-width: 680px) {
+  main { right: 0; bottom: var(--stage-height, 38vh); }
+  .hint { max-height: 13vh; }
+  #box { max-height: 18vh; font-size: 15px; padding: 9px 12px; }
+}
+@media (max-height: 430px) {
+  .toolbar { max-height: 26vh; }
+  .hint { max-height: 11vh; }
+}
+
+#cat {
+  position: fixed;
+  right: 24px; bottom: 24px;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#loading {
+  position: fixed;
+  left: 50%; bottom: 24px;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  z-index: 6;
+}
+#loading[hidden], #debug[hidden] { display: none; }
+
+#debug {
+  position: fixed;
+  left: 12px; bottom: 10px;
+  font: 12px/1.4 ui-monospace, Menlo, monospace;
+  color: var(--muted);
+  z-index: 6;
+}
+
+/* 弹键帽：叠层和猫的 canvas 同位置同大小，宽高由 keypop.js 的 layout 设 */
+#keypop {
+  position: fixed;
+  right: 24px; bottom: 24px;
+  pointer-events: none;
+  z-index: 4;
+}
+/* 白色真键帽：上面一块象牙白（.face），底下露出一圈暖灰的边，外面细描边加一点投影。尺寸、圆角、投影、字号由 keypop.js 写成算好的数（每帧重算样式省很多） */
+.keycap {
+  position: absolute;
+  left: 0; top: 0;
+  background: #d6d0c4;
+  will-change: transform, opacity;
+}
+.keycap .face { /* 上面那块白；它的位置、圆角、字号由 keypop.js 按键帽大小写成算好的数 */
+  position: absolute;
+  display: flex; align-items: center; justify-content: center;
+  white-space: nowrap;
+  user-select: none;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1;
+  color: #2a2725;
+  background: linear-gradient(180deg, #ffffff 0%, #f2efe9 100%);
+}
+/* 空格：中间一个"⎵"记号（用边框画，不靠字体） */
+.keycap.space .face::after {
+  content: "";
+  width: calc(var(--h, 30px) * 0.74);
+  height: calc(var(--h, 30px) * 0.17);
+  border: solid rgba(42, 39, 37, 0.58);
+  border-width: 0 max(1.5px, calc(var(--h, 30px) * 0.06)) max(1.5px, calc(var(--h, 30px) * 0.06));
+  border-radius: 0 0 2px 2px;
+}

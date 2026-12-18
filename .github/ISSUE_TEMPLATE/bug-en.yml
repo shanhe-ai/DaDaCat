@@ -1,0 +1,39 @@
+name: English · Bug report
+description: Report a problem with startup, typing, mouse tracking or switching cats
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This report is public.** Use fictional text. Omit logs, real keystrokes, passwords, tokens and account details.
+        [Report security and privacy issues privately](https://github.com/shanhe-ai/DaDaCat/security/advisories/new). Keep details out of this form.
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS version, CPU architecture, app version or commit, and interface language
+      placeholder: macOS 26, Apple silicon, source preview, English
+    validations:
+      required: true
+  - type: dropdown
+    id: cat
+    attributes:
+      label: Affected cat
+      options:
+        - All cats or unrelated to a specific cat
+        - Orange Tabby
+        - Ragdoll
+        - Silver Shaded
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Start from launch. Include the relevant settings and how often the problem occurs.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual results
+      description: What did you expect the cat to do? What happened instead? Hide personal details in screenshots.
+    validations:
+      required: true

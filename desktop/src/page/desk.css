@@ -1,0 +1,5 @@
+/* 桌面上只留猫和键盘（注入，页面文件没动）。外层页和猫页共用。 */
+html, body, body[data-bg] { background: transparent !important; }
+.toolbar, main, #loading, #debug { display: none !important; }
+#cat, #keypop { right: var(--tc-r, 24px) !important; bottom: var(--tc-b, 24px) !important; }
+* { -webkit-user-select: none; user-select: none; }

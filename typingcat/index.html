@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DaDaCat</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* 外壳页（布偶猫 R5）：一只猫 = 一整张页（cat.html），装在铺满窗口的 iframe 里；换猫时在旧页下面载新页，载好了再叠化过去 */
+  .cat-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; margin: 0; padding: 0; display: block; background: transparent; }
+  #shell-note {
+    position: fixed; left: 50%; top: 56px; transform: translateX(-50%);
+    padding: 6px 14px; font-size: 13px; color: var(--fg);
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 999px; backdrop-filter: blur(8px);
+    max-width: min(560px, 86vw); text-align: center;
+    z-index: 10; pointer-events: none;
+  }
+  #shell-note[hidden] { display: none; }
+</style>
+</head>
+<body>
+<script>
+  // 背景色先铺好（和猫页面读同一个设置），iframe 载出来之前不闪白
+  (function () { let bg = null; try { bg = new URLSearchParams(location.search).get('bg') || localStorage.getItem('typingcat.v6.bg'); } catch (e) { /* 无所谓 */ } document.body.dataset.bg = bg || 'wall'; })();
+</script>
+<div id="shell-note" role="status" hidden></div>
+<script src="i18n.js"></script>
+<script src="sound.js"></script>
+<script src="framepack.js"></script>
+<script>
+/* 哒哒猫 · 外壳页
+ * 正式网址不变（typingcat/ = 这一页）。猫在 cat.html 里（单独打开也能用）；这一页只管"现在是哪只猫"和换猫。
+ * 换猫 switchTo(id) 可在新猫载入期间启动过场。
+ *   1. 在旧页下面再建一个铺满窗口的 iframe 载新猫（opacity 0、不接鼠标；不能 display: none，那样没有动画帧、解码也不走）
+ *   2. 马上 await transition({ from, to, oldFrame, whenNewReady })，不先等新页。
+ *      whenNewReady：新页 tc-ready 时给出新 iframe；20 秒没等到或收到 tc-error 时 reject。
+ *      transition 在显示新页之前要调 CatShell.syncState(oldFrame, newFrame)（搬输入框、按钮状态等；旧页拎着猫 / 拿着逗猫棒先放下）。
+ *      默认实现 crossfade：await whenNewReady → syncState → 300 毫秒叠化。以后的过场动画用 CatShell.setTransition(fn) 整个换掉。
+ *      whenNewReady reject 时，transition 负责把画面恢复成旧猫原样再结束（抛错或正常结束都行）。
+ *   3. 外壳兜底：whenNewReady 失败、或 transition 自己抛错 → 旧页恢复原样（取消它身上的动画、不透明、能接鼠标），新页拆掉，出一句"换猫没成功"。
+ *      transition 正常结束但新页还没好 → 外壳接着等 whenNewReady。
+ *   4. 成功：再 syncState 一次（过场里敲的字），新页 tc-activate、拿焦点；旧页 __tc.dispose() 再移除；选择记进 localStorage（typingcat.v6.cat）
+ * 换的过程中再点换猫：不理（旧页的换猫按钮置灰）。
+ */
+(function () {
+  'use strict';
+  const CAT_KEY = 'typingcat.v6.cat';
+  const I18n = window.TCI18n;
+  const params = new URLSearchParams(location.search);
+  const noteEl = document.getElementById('shell-note');
+  const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* 无所谓 */ } };
+  const safe = (fn, dflt) => { try { return fn(); } catch (e) { return dflt; } };
+  let noteTimer = 0, currentNote;
+  function note(message, ms) {
+    currentNote = message;
+    noteEl.textContent = message(); noteEl.hidden = false;
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => { noteEl.hidden = true; currentNote = null; }, ms || 4000);
+  }
+  I18n.onChange(() => { if (currentNote) noteEl.textContent = currentNote(); });
+
+  // 默认过场：等新页好了 → 搬状态 → 新页先整张露出来（还被旧页盖着），旧页 300 毫秒淡掉。等于"旧页淡出、新页淡入"的叠化，而且任何时候画面都是满的（两张都半透明时中间会透出外壳的底色）。
+  // 新页没载好（whenNewReady reject）：这里什么都还没动过，直接把错抛给外壳，画面就是旧猫原样
+  const FADE_MS = 300;
+  async function crossfade(o) {
+    const newFrame = await o.whenNewReady;
+    syncState(o.oldFrame, newFrame);
+    newFrame.style.opacity = '1';
+    let a = null;
+    try { a = o.oldFrame.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' }); } catch (e) { a = null; }
+    await Promise.race([a ? a.finished.catch(() => {}) : Promise.resolve(), new Promise((r) => setTimeout(r, FADE_MS + 400))]); // 标签页在后台时动画不走：最多多等 0.4 秒
+    o.oldFrame.style.opacity = '0';
+  }
+
+  const S = { cats: [], current: null, busy: false, frame: null, transition: crossfade, timeoutMs: 20000, history: [] };
+
+  function frameUrl(over) {
+    const p = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(over || {})) { if (v === null || v === undefined) p.delete(k); else p.set(k, v); }
+    p.set('embedded', '1');
+    p.set('lang', I18n.preference);
+    return 'cat.html?' + p.toString();
+  }
+  function makeFrame(url, hidden) {
+    const f = document.createElement('iframe');
+    f.className = 'cat-frame'; I18n.bind(f, { i18nTitle: 'app' }); f.src = url;
+    if (hidden) { f.style.opacity = '0'; f.style.pointerEvents = 'none'; f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; }
+    return f;
+  }
+  function reveal(f) { f.style.opacity = ''; f.style.pointerEvents = ''; f.removeAttribute('aria-hidden'); f.removeAttribute('tabindex'); }
+  function post(f, msg) { safe(() => f.contentWindow.postMessage(msg, location.origin)); }
+  function activate(f) {
+    safe(() => f.contentWindow.focus());
+    post(f, { type: 'tc-activate' });
+    safe(() => { const b = f.contentWindow.document.getElementById('box'); if (b) b.focus(); }); // 同源：直接给它焦点（不用等消息，免得这中间按的键落到外壳上）
+  }
+  function waitReady(f, ms) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => done(new Error('timeout')), ms);
+      function on(e) {
+        if (e.origin !== location.origin || e.source !== f.contentWindow) return;
+        const d = e.data || {};
+        if (d.type === 'tc-ready') done(null, d);
+        else if (d.type === 'tc-error') done(new Error('loadError'));
+      }
+      function done(err, d) { clearTimeout(timer); window.removeEventListener('message', on); if (err) reject(err); else resolve(d); }
+      window.addEventListener('message', on);
+    });
+  }
+  function setBusy(on) { S.busy = !!on; if (S.frame) post(S.frame, { type: 'tc-busy', busy: S.busy }); }
+
+  // 搬状态：旧页拎着猫 / 拿着逗猫棒先放下；输入框（字、光标、滚动）、显示按键、跟着鼠标、背景、大小从旧页搬到新页。可以调好几次
+  function syncState(oldFrame, newFrame) {
+    const ow = safe(() => oldFrame.contentWindow, null), nw = safe(() => newFrame.contentWindow, null);
+    if (!ow || !nw) return false;
+    safe(() => { const I = ow.__interact; if (I && ((I.wand && I.wand.on) || (I.hang && I.hang.mode !== 'off'))) I.reset(); });
+    return !!safe(() => nw.__tc.restore(ow.__tc.snapshot()), false);
+  }
+  // 旧页恢复原样（过场失败的兜底）：取消过场挂在它身上的动画、清掉改过的样式
+  function restoreOld(f) {
+    safe(() => { for (const a of f.getAnimations()) a.cancel(); });
+    f.style.opacity = ''; f.style.pointerEvents = ''; f.style.transform = ''; f.style.filter = ''; f.style.visibility = '';
+    f.removeAttribute('aria-hidden');
+  }
+
+  async function switchTo(id) {
+    if (S.busy) return { ok: false, reason: 'busy' };
+    if (!S.cats.some((c) => c.id === id)) return { ok: false, reason: 'unknown' };
+    if (id === S.current) return { ok: false, reason: 'same' };
+    const oldF = S.frame, from = S.current, rec = { from, to: id, t0: performance.now() };
+    if (!oldF) return { ok: false, reason: 'no-frame' };
+    setBusy(true);
+    safe(() => window.TCSound.stopAll(0.3)); // 换猫：旧猫的呼噜、叫声都停
+    const snap = safe(() => oldF.contentWindow.__tc.snapshot(), null);
+    const over = { cat: id, assets: null };
+    if (snap) { over.size = snap.size; over.bg = snap.bg; } // 新页一开始就按旧页现在的大小解码
+    // 1. 在旧页下面载新页
+    const newF = makeFrame(frameUrl(over), true);
+    document.body.insertBefore(newF, oldF);
+    let info = null;
+    const whenNewReady = waitReady(newF, S.timeoutMs).then((d) => { info = d; rec.readyMs = performance.now() - rec.t0; return newF; });
+    let readyErr = null;
+    whenNewReady.catch((e) => { readyErr = e; }); // 过场没 await 它时也别报"没处理的 reject"；外壳下面自己会 await
+    // 2. 马上开始过场
+    let fail = null;
+    rec.transT0 = performance.now() - rec.t0;
+    try { await S.transition({ from, to: id, oldFrame: oldF, whenNewReady }); }
+    catch (e) { fail = e; }
+    rec.transMs = performance.now() - rec.t0 - rec.transT0;
+    // 3. 过场正常结束：新页还没好就接着等；whenNewReady 失败（不管过场有没有把错抛出来）都算失败
+    //    过场自己抛错：马上算失败（不再等新页）；抛的就是 whenNewReady 的错（默认叠化就这样）时照原话提示
+    if (!fail) { try { await whenNewReady; } catch (e) { fail = e; } }
+    else if (fail !== readyErr) { console.warn('过场出错'); fail = new Error('transitionError'); }
+    if (fail) {
+      // 兜底：旧猫原样，新页拆掉
+      restoreOld(oldF);
+      safe(() => newF.contentWindow.__tc.dispose());
+      newF.remove();
+      setBusy(false);
+      const seconds = S.timeoutMs < 10000 ? (S.timeoutMs / 1000).toFixed(1) : Math.round(S.timeoutMs / 1000);
+      const reason = () => I18n.t(fail.message, { seconds });
+      const msg = reason();
+      note(() => I18n.t('switchError', { reason: reason() }));
+      rec.ok = false; rec.error = msg; rec.ms = performance.now() - rec.t0; S.history.push(rec);
+      if (document.activeElement === document.body || !document.hasFocus() || document.activeElement === newF) activate(oldF);
+      return { ok: false, reason: msg };
+    }
+    // 4. 成功：过场里敲的字也带上；新页拿焦点，旧页收尾、移除
+    syncState(oldF, newF);
+    reveal(newF);
+    S.frame = newF; S.current = (info && info.cat) || id;
+    activate(newF);
+    safe(() => oldF.contentWindow.__tc.dispose());
+    oldF.remove();
+    save(CAT_KEY, S.current);
+    setBusy(false);
+    rec.ok = true; rec.ms = performance.now() - rec.t0; S.history.push(rec);
+    return { ok: true, ms: rec.ms };
+  }
+
+  // 猫页面发来的：tc-switch（点了换猫按钮）、tc-ready / tc-error（第一张页，或自己重载过的当前页）
+  window.addEventListener('message', (e) => {
+    if (e.origin !== location.origin || !S.frame || e.source !== S.frame.contentWindow) return;
+    const d = e.data || {};
+    if (d.type === 'tc-switch') switchTo(d.cat);
+    else if (d.type === 'tc-ready') { if (!S.busy) { S.current = d.cat || S.current; activate(S.frame); } }
+    else if (d.type === 'tc-error') note(() => I18n.t('loadError'), 8000);
+  });
+
+  // 焦点在外壳上时（还没点进页面、或者焦点掉出来了）按的键：转给当前的猫页面，再把焦点还给它
+  const KEY_FIELDS = ['key', 'code', 'location', 'repeat', 'shiftKey', 'ctrlKey', 'altKey', 'metaKey'];
+  function forward(e) {
+    const f = S.frame; if (!f) return;
+    const w = safe(() => f.contentWindow, null); if (!w) return;
+    const o = { bubbles: true, cancelable: true }; for (const k of KEY_FIELDS) o[k] = e[k];
+    safe(() => w.dispatchEvent(new w.KeyboardEvent(e.type, o)));
+    if (e.type === 'keydown') activate(f);
+  }
+  window.addEventListener('keydown', forward);
+  window.addEventListener('keyup', forward);
+
+  window.CatShell = {
+    get cats() { return S.cats.map((c) => ({ id: c.id, name: I18n.catName(c.id, c.name) })); },
+    get current() { return S.current; },
+    get busy() { return S.busy; },
+    switchTo,
+    setTransition(fn) { S.transition = typeof fn === 'function' ? fn : crossfade; },
+    syncState, // 过场在显示新页之前调：CatShell.syncState(oldFrame, newFrame)
+    defaultTransition: crossfade,
+    frame: () => S.frame,
+    frames: () => [...document.querySelectorAll('iframe.cat-frame')],
+    history: () => S.history.slice(),
+    get timeoutMs() { return S.timeoutMs; }, set timeoutMs(v) { if (v > 0) S.timeoutMs = +v; },
+    // 撸猫：都转给当前那只猫页面的 __pet（猫页面铺满窗口，hit 的坐标两边一样）。
+    //   当前页没有撸猫层（素材没登记、没载好、页面还没起来）时 available 是 false，别的都返回 null
+    pet: (function () {
+      const cur = () => { const p = safe(() => S.frame.contentWindow.__pet, null); return p && p.available ? p : null; };
+      const call = (k, args) => { const p = cur(); return p ? safe(() => p[k].apply(p, args), null) : null; };
+      return {
+        get available() { return !!cur(); },
+        state: () => call('state', []), enter: () => call('enter', []), exit: (opts) => call('exit', [opts]), toggle: () => call('toggle', []),
+        hit: (x, y) => call('hit', [x, y]), bounds: () => call('bounds', [])
+      };
+    })()
+  };
+
+  window.addEventListener('tc-sound', (e) => note(() => I18n.t(e.detail?.on ? 'soundOn' : 'soundOff'), 1500));
+
+  // 登记表（只用来认 id、给 CatShell.cats；选哪只猫由猫页面自己定：?cat= ＞ 记下的 ＞ default）
+  fetch('cats.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => {
+    if (j && Array.isArray(j.cats)) S.cats = j.cats.filter((c) => c && typeof c.id === 'string');
+  }).catch(() => {});
+  S.frame = makeFrame(frameUrl({}), false);
+  document.body.appendChild(S.frame);
+})();
+</script>
+<script src="transition.js"></script>
+</body>
+</html>

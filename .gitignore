@@ -1,0 +1,50 @@
+# 依赖和 Electron 本体（npm ci、npm run setup 会装）
+node_modules/
+
+# 本机试用的 .app（npm start 在 Mac 上做的）
+desktop/out/
+
+# 打出来的安装包（放发布页，不进仓库）
+安装包/
+
+# Mac 上编出来的两个小程序（build.sh 编的，打包时按芯片另编）
+desktop/native/mac-keytap/mac-keytap
+desktop/native/mac-winpos/mac-winpos
+
+# Windows 构建工具（见 docs/构建安装包.md），保留许可原文
+desktop/pack/工具/*
+!desktop/pack/工具/许可原文/
+
+# 本机数据、凭据和中间文件
+gen/
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+本机设置.json
+ledger.json
+typingcat-log.txt
+typingcat-log.old.txt
+*.log
+*.log.[0-9]*
+*.dmp
+*.local
+*.key
+credentials.json
+id_rsa
+id_ed25519
+*.pem
+*.p12
+*.pfx
+.npmrc
+.envrc
+.idea/
+.vscode/
+
+# 系统自己生成的
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
