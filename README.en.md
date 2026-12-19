@@ -61,10 +61,13 @@ DaDaCat processes key codes locally as you press and release keys. The desktop a
 
 - **Show keystrokes on screen** briefly displays keycaps beside your cat. It’s off by default for new users. Turn it off before recording, sharing your screen or entering sensitive information.
 - To stop global input, turn off **Type along in other apps** or quit the app. Your cat still responds to typing when keycaps alone are hidden.
+- **External links** open in your default browser only when you select them in the menu. DaDaCat never reports clicks, stars the project for you or checks whether you’ve starred it. The app works offline without a GitHub account.
 
 [Permissions and local data](docs/setup.en.md#permissions-and-local-data) · [Private security reports](SECURITY.md#english)
 
 ## Contribute
+
+If you enjoy having DaDaCat on your desktop, you can [give it a star on GitHub](https://github.com/shanhe-ai/DaDaCat).
 
 [Contributing](CONTRIBUTING.en.md) · [Automated checks](https://github.com/shanhe-ai/DaDaCat/actions) · [Project structure (Chinese)](docs/项目结构.md) · [Build instructions (Chinese)](docs/构建安装包.md)
 

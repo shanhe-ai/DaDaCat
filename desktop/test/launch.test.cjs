@@ -90,6 +90,7 @@ test('主进程只认可自己的猫咪页面，按键状态与画面加载分�
   let enabled = true;
   const modules = {
     electron: { app, ipcMain }, './i18n': require('../src/i18n'), './layout': {}, './guide': {},
+    './support': require('../src/support'),
     './scheme': { ORIGIN: 'tcat://app', register() {}, hardenSwitches() {}, softwareCanvas() {} },
     './settings': { Settings: class { get(key) { return key === 'globalKeys' && enabled; } } },
     './keys': { KeyHook: class {}, KeyFeed: class {} }, './mackeys': { MacKeyHook: class {} }

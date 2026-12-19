@@ -13,7 +13,12 @@
     "home": "放回右下角", "wand": "逗猫棒", "pet": "撸猫", "follow": "头跟着鼠标",
     "keys": "显示按键（会把按下的键显示在猫旁边）", "lock": "鼠标穿透锁定（无法摸猫）",
     "sound": "声音", "volume": "音量", "volumes": { "s": "小", "m": "中", "l": "大" },
+    "star": "⭐ 在 GitHub 支持项目 ↗", "about": "关于哒哒猫",
+    "library": "山禾资料库 ↗", "feedback": "反馈问题 ↗",
     "show": "让猫出来", "hide": "先藏起来", "quit": "退出"
+  },
+  "support": {
+    "openFailed": "无法打开浏览器，请手动访问下方网址"
   },
   "guide": {
     "title": "让猫跟着你打字",

@@ -7,6 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { EventEmitter } = require('node:events');
 const { Settings } = require('../src/settings');
+const { makeSupport } = require('../src/support');
 const { translations, languages, validChoice, resolveLanguage, catLabel } = require('../src/i18n');
 
 function scratch(t) {
@@ -62,16 +63,20 @@ test('三份词表的键和变量一致，权限提示无缺失，用户自定�
 });
 
 // Load the actual menu builder without creating a window or listening for keystrokes.
-test('切换菜单语言时不重载窗口或改动猫咪与按键设置，切回系统语言会应用当前偏好', async t => {
+function menuApp(t, { openURL, shell, dialog } = {}) {
   const dir = scratch(t);
   const app = Object.assign(new EventEmitter(), {
     setName() {}, setPath() {}, getPath: () => dir, requestSingleInstanceLock: () => true,
     whenReady: () => new Promise(() => {}), getPreferredSystemLanguages: () => ['ja-JP']
   });
   const mod = { exports: {} };
-  const electron = { app, ipcMain: new EventEmitter(), Menu: { buildFromTemplate: rows => rows } };
+  const popups = [];
+  const electron = {
+    app, ipcMain: new EventEmitter(), shell, dialog,
+    Menu: { buildFromTemplate: rows => Object.assign(rows, { popup: () => popups.push('cat') }) }
+  };
   const modules = {
-    electron, './layout': require('../src/layout'), './guide': {},
+    electron, './layout': require('../src/layout'), './guide': {}, './support': { makeSupport },
     './scheme': { ORIGIN: 'tcat://app', register() {}, hardenSwitches() {}, softwareCanvas() {} },
     './settings': { Settings }, './i18n': require('../src/i18n'), './keys': require('../src/keys'),
     './mackeys': { MacKeyHook: class {} }
@@ -79,14 +84,20 @@ test('切换菜单语言时不重载窗口或改动猫咪与按键设置，切�
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8'), {
     module: mod, process: { platform: 'win32' }, setTimeout, require: id => modules[id] || require(id)
   });
-  const api = mod.exports.start({ userData: dir });
+  const api = mod.exports.start({ userData: dir, openURL, noHook: true });
   const events = [];
   const state = { ready: true, cats: [{id: 'orange', name: '橘猫'}, {id: 'milo', name: 'Milo'}], cat: 'milo', keys: false, petOk: true, hang: 'off' };
+  api.S.tray = { setToolTip() {}, popUpContextMenu: () => popups.push('tray') };
   api.S.win = { isDestroyed: () => false, setTitle() {}, webContents: {
     isCrashed: () => false, send: (channel, m) => events.push([channel, m.language]),
     executeJavaScript: async js => { assert.match(js, /__desk.state/); return state; }
   } };
   t.after(() => clearTimeout(api.settings.timer));
+  return { api, events, popups };
+}
+
+test('切换菜单语言时不重载窗口或改动猫咪与按键设置，切回系统语言会应用当前偏好', async t => {
+  const { api, events } = menuApp(t);
   api.hook.error = 'sensitive-error';
   for (const value of [...Object.keys(languages), 'auto']) {
     const menu = (await api.buildMenu()).find(item => item.id === 'language');
@@ -107,4 +118,67 @@ test('切换菜单语言时不重载窗口或改动猫咪与按键设置，切�
   assert.equal(events.length, 4);
   assert.equal(api.settings.get('language'), 'auto');
   assert.equal(api.settings.get('globalKeys'), true);
+});
+
+test('猫咪和托盘菜单的三语外链顺序一致，只有主动点击才交给浏览器', async t => {
+  const opened = [];
+  const targets = ['https://github.com/shanhe-ai/DaDaCat', 'https://shanhe.pro/', 'https://github.com/shanhe-ai/DaDaCat/issues'];
+  const { api, popups } = menuApp(t, { openURL: url => opened.push(url) });
+  for (const lang of Object.keys(languages)) {
+    api.setLanguage(lang);
+    const m = translations[lang].menu;
+    for (const mode of ['cat', 'hidden', 'locked']) {
+      const atCursor = mode === 'cat';
+      api.S.hidden = mode === 'hidden';
+      api.S.locked = mode === 'locked';
+      const rows = await api.popMenu(atCursor);
+      assert.equal(popups.pop(), atCursor ? 'cat' : 'tray');
+      const [language, before, star, about, after, visibility, quit] = rows.slice(-7);
+      assert.equal(language.id, 'language');
+      assert.equal(before.type, 'separator');
+      assert.deepEqual([star.id, star.label], ['support-star', m.star]);
+      assert.deepEqual([about.id, about.label], ['support-about', m.about]);
+      assert.notEqual(about.enabled, false);
+      assert.deepEqual(Array.from(about.submenu, i => [i.id, i.label]), [
+        ['support-library', m.library], ['support-feedback', m.feedback]
+      ]);
+      assert.equal(after.type, 'separator');
+      assert.equal(visibility.label, api.S.hidden ? m.show : m.hide);
+      assert.equal(quit.label, m.quit);
+      assert.deepEqual(opened, []);
+      for (const [i, item] of [star, ...about.submenu].entries()) {
+        assert.notEqual(item.enabled, false);
+        await item.click();
+        assert.deepEqual(opened.splice(0), [targets[i]]);
+      }
+    }
+  }
+});
+
+test('外链只接受固定标识，拒绝未知地址、原型属性和隐式字符串转换', async () => {
+  const open = makeSupport({ openURL: assert.fail, onFailure: assert.fail });
+  for (const id of ['https://example.invalid/', 'toString', '__proto__', 'constructor', '', null, ['star']]) {
+    assert.equal(await open(id), false);
+  }
+});
+
+test('打开外链失败时只显示当前语言的提示和固定网址，退出时不再提示', async t => {
+  const opened = [], errors = [];
+  const project = 'https://github.com/shanhe-ai/DaDaCat';
+  const { api } = menuApp(t, {
+    shell: { openExternal: async url => { opened.push(url); throw new Error('sensitive-error'); } },
+    dialog: { showErrorBox: (...args) => errors.push(args) }
+  });
+  for (const lang of Object.keys(languages)) {
+    api.setLanguage(lang);
+    const star = (await api.buildMenu()).find(item => item.id === 'support-star');
+    await star.click();
+    assert.deepEqual(opened.splice(0), [project]);
+    assert.deepEqual(errors.splice(0), [[translations[lang].support.openFailed, project]]);
+  }
+  const star = (await api.buildMenu()).find(item => item.id === 'support-star');
+  const opening = star.click();
+  api.S.quitting = true;
+  await opening;
+  assert.deepEqual(errors, []);
 });

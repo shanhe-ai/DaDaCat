@@ -1,6 +1,6 @@
 'use strict';
 // 哒哒猫桌面外壳：主进程。一个透明小窗口 + 菜单栏图标。
-const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, powerMonitor, session } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, screen, ipcMain, powerMonitor, session, shell, dialog } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const L = require('./layout');
@@ -8,6 +8,7 @@ const scheme = require('./scheme');
 const { KeyFeed, KeyHook } = require('./keys');
 const { MacKeyHook } = require('./mackeys');
 const { makeGuide } = require('./guide');
+const { makeSupport } = require('./support');
 const { Settings } = require('./settings');
 
 const MAC = process.platform === 'darwin';
@@ -206,6 +207,12 @@ function start(opts = {}) {
   function goHome() { const wa = screen.getPrimaryDisplay().workArea; settings.set('anchor', L.clamp(size(), L.home(wa), wa)); place(); }
 
   // ───────── 菜单 ─────────
+  const openSupport = makeSupport({
+    openURL: opts.openURL || (url => shell.openExternal(url)),
+    onFailure: url => {
+      if (!S.quitting) dialog.showErrorBox(translations[language].support.openFailed, url);
+    }
+  });
   function keyItems(m) {
     const on = settings.get('globalKeys'), items = [{ label: m.globalKeys, type: 'checkbox', checked: on, click: () => { settings.set('globalKeys', !on); syncAwake(); } }];
     if (on && !hook.running) {
@@ -247,6 +254,12 @@ function start(opts = {}) {
       { label: m.language, id: 'language', submenu: Object.entries({ auto: m.auto, ...languages }).map(([value, label]) => ({
         label, id: 'language-' + value, type: 'radio', checked: settings.get('language') === value, click: () => setLanguage(value)
       })) },
+      { type: 'separator' },
+      { id: 'support-star', label: m.star, click: () => openSupport('star') },
+      { id: 'support-about', label: m.about, submenu: [
+        { id: 'support-library', label: m.library, click: () => openSupport('library') },
+        { id: 'support-feedback', label: m.feedback, click: () => openSupport('feedback') }
+      ] },
       { type: 'separator' },
       { label: S.hidden ? m.show : m.hide, click: () => { S.hidden = !S.hidden; syncAwake(); } },
       { label: m.quit, click: () => app.quit() }

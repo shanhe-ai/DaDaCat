@@ -90,6 +90,7 @@ If PowerShell blocks the npm script, use `npm.cmd` in place of `npm`. If the nat
 - **Show keystrokes on screen** is off by default for new users. These keycaps can reveal input to people watching your screen. Turn them off before recording, sharing your screen or entering passwords and codes. Some sensitive fields may still send key events.
 - **Type along in other apps** controls global keyboard input. Turn it off or quit the app to stop listening. Hiding keycaps alone keeps the typing animation active.
 - **Local storage** includes your language, cat, position, size, options and cached head positions from the animation. The app does not log or upload keystrokes. Setup needs internet access to download dependencies and Electron.
+- **External links** open in your default browser only when you select them in the menu. **⭐ Support on GitHub ↗** leads to the project page. **About DaDaCat** contains **Shanhe Library** and **Report an issue**. DaDaCat never reports clicks, stars the project for you or checks whether you’ve starred it. The app works offline after setup.
 
 [Keyboard events](../desktop/src/keys.js) · [Mac helper](../desktop/native/mac-keytap/mac-keytap.c) · [Settings](../desktop/src/settings.js) · [Network rules](../desktop/src/scheme.js)
 

@@ -13,7 +13,12 @@
     "home": "Reset to bottom right", "wand": "Wand toy", "pet": "Pet the cat", "follow": "Follow the pointer",
     "keys": "Show keystrokes on screen", "lock": "Click through the cat",
     "sound": "Sound", "volume": "Volume", "volumes": { "s": "Low", "m": "Medium", "l": "High" },
+    "star": "⭐ Support on GitHub ↗", "about": "About DaDaCat",
+    "library": "Shanhe Library ↗", "feedback": "Report an issue ↗",
     "show": "Show cat", "hide": "Hide cat", "quit": "Quit"
+  },
+  "support": {
+    "openFailed": "Couldn’t open your browser. Visit the address below manually."
   },
   "guide": {
     "title": "Let your cat type along",
