@@ -1,4 +1,4 @@
-// 在干净的源码环境运行。仅在临时目录测试快捷方式和页面，不启动真实桌宠。
+// 在干净的源码环境运行。临时目录测试快捷方式和页面，只读查询自启，不启动真实桌宠。
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -12,9 +12,9 @@ checkPlatform(process.platform, process.arch, os.release(), process.versions.nod
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'typingcat-check-'));
 const darwin = process.platform === 'darwin';
+const fixture = darwin ? path.join(tmp, '测试 源码') : root;
 try {
   if (darwin) {
-    const fixture = path.join(tmp, '测试 源码');
     const desktop = path.join(tmp, '模拟桌面');
     fs.mkdirSync(fixture);
     fs.mkdirSync(desktop);
@@ -34,6 +34,13 @@ try {
   } else {
     await import('./verify-windows.mjs');
   }
+
+  // 以源码应用的身份验证 Electron 的真实回执，不登记或移除任何登录项。
+  const login = execFileSync(process.execPath, [path.join(fixture, 'tools/autostart.mjs'), 'status'], {
+    cwd: fixture, encoding: 'utf8', windowsHide: true, timeout: 45000
+  });
+  assert.match(login, /^\[(off|on)\]/);
+  console.log('已验证系统登录项的只读查询。');
 
   const exe = path.join(root, 'node_modules/electron/dist', darwin ? 'Electron.app/Contents/MacOS/Electron' : 'electron.exe');
   const profile = path.join(tmp, 'profile');

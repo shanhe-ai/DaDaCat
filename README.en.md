@@ -48,12 +48,14 @@ named 哒哒猫 with the orange cat icon. Launch the app and report what you ver
 
 | Platform | Setup | Testing |
 | --- | --- | --- |
-| macOS 13 or later | [Mac](docs/setup.en.md#macos) | Development focuses on Apple silicon. Native Intel testing is pending. |
-| Windows 10 or 11 (x64) | [Windows](docs/setup.en.md#windows) | Testing on a physical Windows PC is pending. |
+| macOS 13 or later | [Mac](docs/setup.en.md#macos) | Separate automated checks on Apple silicon and Intel. You grant Input Monitoring yourself. |
+| Windows 10 or 11 (x64) | [Windows](docs/setup.en.md#windows) | Automated checks on x64. Extra permissions are usually unnecessary. Live typing on a physical PC is unverified. |
 
 **Language.** The app follows your system language by default. Right-click your cat or click the cat icon in the menu bar or system tray. Open **Language** (语言 or 言語) and choose **简体中文**, **English** or **日本語**. The change takes effect immediately and is saved for next time. The desktop shortcut keeps its name, **哒哒猫**.
 
 Double-click the orange cat to reopen the app. Keep the project folder in its original location. On Mac, you’ll need to grant Input Monitoring yourself for the cat to follow typing in other apps. [Restore a missing shortcut](docs/setup.en.md#desktop-shortcut)
+
+To have your cat join you whenever you sign in, right-click the cat or click the cat icon and select [Open at login](docs/setup.en.md#open-at-login). It’s off by default and applies only to your account.
 
 ## Privacy
 

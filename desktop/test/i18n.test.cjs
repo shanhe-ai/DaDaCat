@@ -63,7 +63,7 @@ test('三份词表的键和变量一致，权限提示无缺失，用户自定�
 });
 
 // Load the actual menu builder without creating a window or listening for keystrokes.
-function menuApp(t, { openURL, shell, dialog } = {}) {
+function menuApp(t, { openURL, shell, dialog, autostart } = {}) {
   const dir = scratch(t);
   const app = Object.assign(new EventEmitter(), {
     setName() {}, setPath() {}, getPath: () => dir, requestSingleInstanceLock: () => true,
@@ -77,6 +77,7 @@ function menuApp(t, { openURL, shell, dialog } = {}) {
   };
   const modules = {
     electron, './layout': require('../src/layout'), './guide': {}, './support': { makeSupport },
+    './autostart': { makeAutostart: () => ({ read: () => 'off', set: assert.fail }) },
     './scheme': { ORIGIN: 'tcat://app', register() {}, hardenSwitches() {}, softwareCanvas() {} },
     './settings': { Settings }, './i18n': require('../src/i18n'), './keys': require('../src/keys'),
     './mackeys': { MacKeyHook: class {} }
@@ -84,7 +85,7 @@ function menuApp(t, { openURL, shell, dialog } = {}) {
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../src/main.js'), 'utf8'), {
     module: mod, process: { platform: 'win32' }, setTimeout, require: id => modules[id] || require(id)
   });
-  const api = mod.exports.start({ userData: dir, openURL, noHook: true });
+  const api = mod.exports.start({ userData: dir, openURL, autostart, noHook: true });
   const events = [];
   const state = { ready: true, cats: [{id: 'orange', name: '橘猫'}, {id: 'milo', name: 'Milo'}], cat: 'milo', keys: false, petOk: true, hang: 'off' };
   api.S.tray = { setToolTip() {}, popUpContextMenu: () => popups.push('tray') };
@@ -118,6 +119,85 @@ test('切换菜单语言时不重载窗口或改动猫咪与按键设置，切�
   assert.equal(events.length, 4);
   assert.equal(api.settings.get('language'), 'auto');
   assert.equal(api.settings.get('globalKeys'), true);
+});
+
+test('猫咪和托盘共用系统登录项，启动、切换语言和打开菜单都不修改它', async t => {
+  let state = 'off';
+  const writes = [];
+  const { api } = menuApp(t, { autostart: {
+    read: () => state,
+    set(on) { writes.push(on); state = on ? 'on' : 'off'; return state; }
+  } });
+  const item = async atCursor => (await api.popMenu(atCursor)).find(i => i.id === 'autostart');
+  for (const lang of Object.keys(languages)) {
+    api.setLanguage(lang);
+    const rows = await api.buildMenu();
+    const row = rows[rows.findIndex(i => i.id === 'language') - 1];
+    assert.equal(row.id, 'autostart');
+    assert.equal(row.type, 'checkbox');
+    assert.equal(row.label, translations[lang].menu.autostart);
+    assert.equal(row.checked, false);
+  }
+  assert.deepEqual(writes, []);
+  const prefs = { ...api.settings.data };
+  const cat = await item(true);
+  await cat.click({ ...cat, checked: true });
+  api.S.hidden = true;
+  const tray = await item(false);
+  assert.equal(tray.checked, true);
+  await tray.click({ ...tray, checked: false });
+  assert.equal((await item(false)).checked, false);
+  state = 'on'; // 用户直接在系统中调整后，下次打开菜单应反映新状态。
+  assert.equal((await item(false)).checked, true);
+  assert.deepEqual(writes, [true, false]);
+  assert.deepEqual(api.settings.data, prefs);
+});
+
+test('登录项写入失败时不误报开启，待批准或被系统禁用时提示并允许撤销', async t => {
+  const errors = [], notices = [];
+  let state = 'off', result;
+  const { api } = menuApp(t, {
+    autostart: {
+      read: () => state,
+      set(on) {
+        assert.notEqual(state, 'error', '无法读取状态时不得写入登录项');
+        if (on && ['error', 'tooLong'].includes(result)) return result;
+        state = on ? result : 'off';
+        return state;
+      }
+    },
+    dialog: {
+      showErrorBox: (_title, detail) => errors.push(detail),
+      showMessageBox: async ({ detail }) => { notices.push(detail); return { response: 0 }; }
+    }
+  });
+  api.setLanguage('en');
+  const { login } = translations.en;
+  const item = async () => (await api.buildMenu()).find(i => i.id === 'autostart');
+  for (result of ['error', 'tooLong', 'approval', 'disabled']) {
+    const row = await item();
+    assert.equal(row.checked, false);
+    await row.click({ ...row, checked: true });
+    const updated = await item();
+    if (result === 'error' || result === 'tooLong') {
+      assert.equal(updated.checked, false);
+      assert.deepEqual(errors.splice(0), [result === 'error' ? login.winError : login.tooLong]);
+    } else {
+      assert.deepEqual(notices.splice(0), [login[result + 'Help']]);
+      assert.equal(updated.checked, true);
+      assert.ok(updated.label.endsWith(login[result]));
+      assert.notEqual(updated.enabled, false);
+      await updated.click({ ...updated, checked: false });
+      assert.equal(state, 'off');
+    }
+  }
+  state = 'error';
+  const unknown = await item();
+  assert.equal(unknown.checked, false);
+  assert.ok(unknown.label.endsWith(login.error));
+  await unknown.click();
+  assert.deepEqual(errors, [login.winError]);
+  assert.deepEqual(notices, []);
 });
 
 test('猫咪和托盘菜单的三语外链顺序一致，只有主动点击才交给浏览器', async t => {

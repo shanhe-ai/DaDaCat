@@ -2,7 +2,7 @@
 
 [简体中文](源码运行.md) · **English** · [日本語](setup.ja.md)
 
-[Home](../README.en.md) · [Desktop shortcut](#desktop-shortcut) · [Language](#language) · [macOS](#macos) · [Windows](#windows) · [Permissions and local data](#permissions-and-local-data) · [Uninstall](#quit-and-uninstall)
+[Home](../README.en.md) · [Desktop shortcut](#desktop-shortcut) · [Open at login](#open-at-login) · [Language](#language) · [macOS](#macos) · [Windows](#windows) · [Permissions and local data](#permissions-and-local-data) · [Uninstall](#quit-and-uninstall)
 
 This source preview includes Orange Tabby, Ragdoll and Silver Shaded. All three cats work offline after setup.
 
@@ -40,7 +40,18 @@ The launcher waits up to 30 seconds for the app to report its status. If it time
 
 - **Reopen** by double-clicking the orange cat named **哒哒猫** on your desktop. The shortcut points to the local Mac app or the project’s Electron runtime on Windows. **Keep the project folder and its dependencies in place.**
 - **Restore the shortcut** by running `npm run shortcut` in `desktop/` if this version already works. Existing shortcuts to the same project are reused. If there’s a conflict, check the old item’s target before moving it. A normal `npm start` leaves the desktop unchanged.
-- **Update** by quitting the app, backing up local changes, updating the source and repeating the setup steps. If an older shortcut remains, verify that 哒哒猫 launches and check the old shortcut’s target before removing it. A runtime update can rebuild the Mac app. Check Input Monitoring and your keycap setting after an upgrade.
+- **Before updating or moving the project**, turn off **Open at login**, quit the app and back up local changes. After updating the source, repeat the setup steps. Verify that 哒哒猫 launches and check any old shortcut’s target before removing it. You can now turn **Open at login** back on. A runtime update can rebuild the Mac app. Check Input Monitoring and your keycap setting after an upgrade.
+
+## Open at login
+
+Right-click your cat or click the cat icon in the menu bar or system tray. Select **Open at login** to start DaDaCat whenever you sign in to this account, even if your AI assistant and terminal are closed. Select it again to turn it off. This option is off by default. After a successful first install, your AI assistant will ask separately before enabling it.
+
+From `desktop/`, run `npm run autostart -- status` to check the system setting, `npm run autostart -- on` to enable it or `npm run autostart -- off` to disable it.
+
+If DaDaCat doesn’t start at login, check your system settings.
+
+- **Mac** — Open **System Settings → General → Login Items & Extensions** (or **Login Items**) and check for an approval request. macOS may reject registration for an app with an ad hoc signature. If 哒哒猫 is missing, click **+** and select `desktop/out/哒哒猫.app`. Remove manually added entries here too.
+- **Windows** — Check **Settings → Apps → Startup** to see if the entry is disabled.
 
 ## Language
 
@@ -62,7 +73,7 @@ npm run setup
 
 ## macOS
 
-**macOS 13 or later.** Development focuses on Apple silicon. Native Intel testing is pending. Run `xcode-select -p` to check for Command Line Tools. If they’re missing, run `xcode-select --install` yourself and follow the onscreen instructions before continuing.
+**macOS 13 or later.** Automated checks run separately on Apple silicon and Intel. Both require you to grant Input Monitoring for the cat to react in other apps. Run `xcode-select -p` to check for Command Line Tools. If they’re missing, run `xcode-select --install` yourself and follow the onscreen instructions before continuing.
 
 For a desktop icon, use [Desktop shortcut](#desktop-shortcut). If you chose [Run without a shortcut](#run-without-a-shortcut), compile the keyboard and window-position helpers and launch the app.
 
@@ -76,7 +87,7 @@ First launch creates a locally signed `desktop/out/哒哒猫.app`. You can doubl
 
 ## Windows
 
-**Windows 10/11 x64.** Testing on a physical Windows PC is pending. Use [Desktop shortcut](#desktop-shortcut) to set up the icon. If you chose [Run without a shortcut](#run-without-a-shortcut), run the following in `desktop/` each time.
+**Windows 10/11 x64.** Testing on a physical Windows PC is pending. Use [Desktop shortcut](#desktop-shortcut) to set up the icon. If you chose [Run without a shortcut](#run-without-a-shortcut), run the following in `desktop/` to start DaDaCat manually.
 
 ```powershell
 npm start
@@ -96,9 +107,9 @@ If PowerShell blocks the npm script, use `npm.cmd` in place of `npm`. If the nat
 
 ## Quit and uninstall
 
-The cat runs independently of your terminal and AI assistant. Click the cat icon in the menu bar or system tray and choose **Quit**. After restarting your computer, open DaDaCat manually.
+The cat runs independently of your terminal and AI assistant. Choose **Quit** from the cat icon in the menu bar or system tray to end this session. This keeps your **Open at login** setting.
 
-To uninstall, quit first. Back up any local changes you want to keep. Check that the desktop shortcut points to this project, then remove the shortcut and the project folder. On Mac, revoke Input Monitoring in System Settings yourself. If you also want to remove settings, check whether another build uses the same folder first.
+To uninstall, turn off **Open at login** and quit. Back up any local changes you want to keep. Check that the desktop shortcut points to this project, then remove the shortcut and the project folder. On Mac, revoke Input Monitoring in System Settings yourself. If you also want to remove settings, check whether another build uses the same folder first.
 
 | System | Settings folder |
 | --- | --- |

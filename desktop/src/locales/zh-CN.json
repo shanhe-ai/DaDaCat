@@ -2,7 +2,7 @@
   "title": "哒哒猫",
   "cats": { "orange": "橘猫", "ragdoll": "布偶猫", "silver": "银渐层" },
   "menu": {
-    "language": "语言", "auto": "跟随系统",
+    "language": "语言", "auto": "跟随系统", "autostart": "开机自动启动",
     "globalKeys": "在别的软件里打字也跟着敲", "permission": "需要输入监控权限，点这里设置…",
     "retry": "键盘监听未启动，点这里重试", "guide": "输入监控权限…",
     "assets": "猫咪未能载入，请检查素材是否完整", "reload": "重新载入", "loading": "载入中…",
@@ -16,6 +16,17 @@
     "star": "⭐ 在 GitHub 支持项目 ↗", "about": "关于哒哒猫",
     "library": "山禾资料库 ↗", "feedback": "反馈问题 ↗",
     "show": "让猫出来", "hide": "先藏起来", "quit": "退出"
+  },
+  "login": {
+    "on": "系统已启用哒哒猫登录时自动启动。", "off": "哒哒猫未启用登录时自动启动。",
+    "usage": "用法为 npm run autostart -- status、on 或 off。",
+    "missing": "找不到与当前源码匹配的哒哒猫.app，请先检查安装。",
+    "approval": "待系统批准", "disabled": "已被系统禁用", "error": "状态未知",
+    "approvalHelp": "请在「系统设置 → 通用 → 登录项」中允许哒哒猫登录时打开。取消菜单勾选可撤销登记。",
+    "disabledHelp": "请在 Windows「设置 → 应用 → 启动」中允许哒哒猫启动。取消菜单勾选可移除启动项。",
+    "macError": "无法确认登录项状态。请在「系统设置 → 通用 → 登录项」中检查哒哒猫。源码版请使用项目里的哒哒猫.app。",
+    "winError": "无法确认自启状态。请在 Windows「设置 → 应用 → 启动」中检查哒哒猫。",
+    "tooLong": "项目路径过长，Windows 无法可靠地在登录时启动。请改用较短的安装路径。"
   },
   "support": {
     "openFailed": "无法打开浏览器，请手动访问下方网址"

@@ -9,6 +9,7 @@ const { KeyFeed, KeyHook } = require('./keys');
 const { MacKeyHook } = require('./mackeys');
 const { makeGuide } = require('./guide');
 const { makeSupport } = require('./support');
+const { makeAutostart } = require('./autostart');
 const { Settings } = require('./settings');
 
 const MAC = process.platform === 'darwin';
@@ -213,6 +214,26 @@ function start(opts = {}) {
       if (!S.quitting) dialog.showErrorBox(translations[language].support.openFailed, url);
     }
   });
+  const autostart = opts.autostart || makeAutostart(app);
+  function loginItem(m) {
+    const state = autostart.read();
+    const pending = state === 'approval' || state === 'disabled';
+    const checked = state === 'on' || pending;
+    const info = translations[language].login;
+    const label = pending || state === 'error' ? m.autostart + ' · ' + info[state] : m.autostart;
+    return {
+      id: 'autostart', type: 'checkbox', label, checked,
+      click: () => {
+        if (S.quitting) return;
+        const result = state === 'error' ? 'error' : autostart.set(!checked);
+        if (result === 'on' || result === 'off') return;
+        if (result === 'approval' || result === 'disabled') {
+          return dialog.showMessageBox({ type: 'info', title: m.autostart, message: info[result], detail: info[result + 'Help'] });
+        }
+        dialog.showErrorBox(m.autostart, result === 'tooLong' ? info.tooLong : MAC ? info.macError : info.winError);
+      }
+    };
+  }
   function keyItems(m) {
     const on = settings.get('globalKeys'), items = [{ label: m.globalKeys, type: 'checkbox', checked: on, click: () => { settings.set('globalKeys', !on); syncAwake(); } }];
     if (on && !hook.running) {
@@ -251,6 +272,7 @@ function start(opts = {}) {
       { label: m.volume, submenu: Object.keys(m.volumes).map((k) => ({ label: m.volumes[k], type: 'radio', checked: settings.get('volume') === k, enabled: settings.get('sound'), click: () => setVolume(k) })) },
       { type: 'separator' },
       ...keyItems(m),
+      loginItem(m),
       { label: m.language, id: 'language', submenu: Object.entries({ auto: m.auto, ...languages }).map(([value, label]) => ({
         label, id: 'language-' + value, type: 'radio', checked: settings.get('language') === value, click: () => setLanguage(value)
       })) },

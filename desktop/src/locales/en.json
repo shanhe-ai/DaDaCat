@@ -2,7 +2,7 @@
   "title": "DaDaCat",
   "cats": { "orange": "Orange Tabby", "ragdoll": "Ragdoll", "silver": "Silver Shaded" },
   "menu": {
-    "language": "Language", "auto": "Follow system",
+    "language": "Language", "auto": "Follow system", "autostart": "Open at login",
     "globalKeys": "Type along in other apps", "permission": "Allow Input Monitoring…",
     "retry": "Keyboard listener unavailable. Retry", "guide": "Input Monitoring…",
     "assets": "Couldn’t load the cat. Check the animation files.", "reload": "Reload", "loading": "Loading…",
@@ -16,6 +16,17 @@
     "star": "⭐ Support on GitHub ↗", "about": "About DaDaCat",
     "library": "Shanhe Library ↗", "feedback": "Report an issue ↗",
     "show": "Show cat", "hide": "Hide cat", "quit": "Quit"
+  },
+  "login": {
+    "on": "DaDaCat is set to open at login.", "off": "Open at login is off for DaDaCat.",
+    "usage": "Use npm run autostart -- status, on or off.",
+    "missing": "No matching 哒哒猫.app was found. Check your source setup.",
+    "approval": "Approval required", "disabled": "Disabled by Windows", "error": "Status unknown",
+    "approvalHelp": "Allow 哒哒猫 in System Settings → General → Login Items. Uncheck the menu item to cancel the request.",
+    "disabledHelp": "Enable DaDaCat in Windows Settings → Apps → Startup. Uncheck the menu item to remove the startup entry.",
+    "macError": "Couldn’t verify the login item. Check System Settings → General → Login Items. For a source setup, use the project’s 哒哒猫.app.",
+    "winError": "Couldn’t verify the startup entry. Check Windows Settings → Apps → Startup.",
+    "tooLong": "The startup command is too long for Windows. Use a shorter installation path."
   },
   "support": {
     "openFailed": "Couldn’t open your browser. Visit the address below manually."

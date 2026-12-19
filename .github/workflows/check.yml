@@ -34,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-latest, macos-26-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     defaults:
@@ -49,6 +49,10 @@ jobs:
           node-version: '24'
           package-manager-cache: false
       - run: npm run check:platform
+      - name: Verify native architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.os == 'macos-latest' && 'arm64' || 'x64' }}
+        run: node -e "console.log(process.platform, process.arch); require('node:assert/strict').equal(process.arch, process.env.EXPECTED_ARCH)"
       - name: Include Electron even when development dependencies are omitted by default
         env:
           NODE_ENV: production
@@ -56,5 +60,5 @@ jobs:
       - run: npm run fetch:electron
       - run: npm run setup
       - run: npm test
-      - name: Test shortcuts in temporary folders and render using synthetic input
+      - name: Check shortcuts, read login status and render with simulated input
         run: npm run verify:desktop
