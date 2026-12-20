@@ -30,5 +30,13 @@ export function verifiedArchive(root, platform, arch, cache = cacheDir()) {
 
 export function extractArchive(zip, temp) {
   if (process.platform === 'darwin') execFileSync('/usr/bin/ditto', ['-x', '-k', zip, temp]);
+  else if (process.platform === 'win32') {
+    // 部分 Windows tar 会把命令行里的中文转成问号。由 Node 打开归档并设置
+    // 工作目录，tar 只看到标准输入，同时兼容中文用户名和中文项目路径。
+    const tar = path.join(process.env.SystemRoot, 'System32', 'tar.exe');
+    const fd = fs.openSync(zip, 'r');
+    try { execFileSync(tar, ['-xf', '-'], { cwd: temp, stdio: [fd, 'pipe', 'pipe'], windowsHide: true }); }
+    finally { fs.closeSync(fd); }
+  }
   else execFileSync('tar', ['-xf', zip, '-C', temp]);
 }

@@ -12,7 +12,7 @@ checkPlatform(process.platform, process.arch, os.release(), process.versions.nod
 const root = fileURLToPath(new URL('../', import.meta.url));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'typingcat-check-'));
 const darwin = process.platform === 'darwin';
-const fixture = path.join(fs.realpathSync(tmp), '测试 源码', 'desktop');
+const fixture = path.join(fs.realpathSync.native(tmp), '测试 源码', 'desktop');
 const dist = path.join(fixture, 'node_modules/electron/dist');
 const app = path.join(fixture, 'out/哒哒猫.app');
 const exe = darwin ? path.join(app, 'Contents/MacOS/Electron') : path.join(dist, 'electron.exe');
@@ -47,7 +47,8 @@ try {
     assert.deepEqual(fs.readFileSync(icon), fs.readFileSync(path.join(fixture, 'icon/成品/哒哒猫.icns')));
     execFileSync(process.execPath, ['tools/make-dev-app.mjs'], { cwd: fixture });
     assert.ok(!fs.existsSync(dist), '安装和离线重建后应只有一份运行时');
-    execFileSync('/usr/bin/lipo', ['-verify_arch', process.arch === 'arm64' ? 'arm64' : 'x86_64', exe]);
+    const arch = execFileSync('/usr/bin/lipo', ['-archs', exe], { encoding: 'utf8' }).trim();
+    assert.equal(arch, process.arch === 'arm64' ? 'arm64' : 'x86_64');
     for (const helper of ['mac-keytap', 'mac-winpos']) {
       execFileSync('/bin/zsh', [path.join(fixture, 'native', helper, 'build.sh')]);
     }
