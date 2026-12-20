@@ -34,7 +34,12 @@ npm run setup:desktop
 npm start
 ```
 
-The platform check runs before any downloads. Keep `--include=dev` so npm installs Electron even in production environments. Setup verifies the Electron download against its SHA-256 checksum, extracts it into `desktop/node_modules/electron/dist/` and creates the shortcut. On Mac it also compiles two helpers.
+The platform check runs before any downloads. Keep `--include=dev` so npm installs Electron even in production environments. Setup verifies the Electron archive against its SHA-256 checksum before extraction and creates the shortcut. On Mac it also compiles two helpers.
+
+On a fresh install, `npm run setup:desktop` saves disk space automatically and keeps the license files. You can leave the runtime and cache in place.
+
+- **Apple silicon and Intel Macs** keep a single extracted copy of Electron in `desktop/out/哒哒猫.app`.
+- **Windows x64** keeps `desktop/node_modules/electron/dist/electron.exe`. Setup removes unused Chromium language packs only from a fresh extraction and keeps Chinese, English and Japanese.
 
 The launcher waits up to 30 seconds for the app to report its status. If it times out or finds another instance, check the menu bar or system tray before trying again. Once the cat appears, use dummy text in another app to check whether the cat types along.
 
@@ -61,7 +66,7 @@ To change only DaDaCat’s terminal messages, set `DADACAT_LANG` to `en`, `ja` o
 
 ## Run without a shortcut
 
-For development, run these commands from the project root. Stay in `desktop/` and continue with the steps for your system. Skip this section if you already used `setup:desktop`.
+For development, run these commands from the project root. Stay in `desktop/` and continue with the steps for your system. `npm run setup` installs the full development runtime. Skip this section if you already used `setup:desktop`.
 
 ```bash
 cd desktop
@@ -84,6 +89,8 @@ npm start
 ```
 
 First launch creates a locally signed `desktop/out/哒哒猫.app`. You can double-click it directly. If you moved the project, rebuild it with `npm run app` in the new `desktop/` directory and check your shortcut.
+
+If the full development runtime is absent, the rebuild automatically verifies and uses the cached Electron archive. If the archive is missing, run `npm run fetch:electron` and then rerun `npm run app` after the download succeeds.
 
 ## Windows
 

@@ -25,7 +25,7 @@ function fixture(t) {
 test('普通启动不建快捷方式，安装和补建有各自的入口', () => {
   assert.equal(pkg.scripts.start, 'node tools/start.mjs');
   assert.equal(pkg.scripts.shortcut, 'node tools/shortcut.mjs');
-  assert.match(pkg.scripts['setup:desktop'], /fetch:electron && npm run setup && node tools\/shortcut\.mjs --build-helpers$/);
+  assert.match(pkg.scripts['setup:desktop'], /fetch:electron && node tools\/setup-electron\.mjs --desktop && node tools\/shortcut\.mjs --build-helpers$/);
 });
 
 test('桌面重名或旧链接已断开时保留原物，绝不覆盖', { skip: process.platform === 'win32' }, async t => {
@@ -72,7 +72,8 @@ test('Mac 本机入口使用猫头图标，更新旧图标后签名仍有效', {
   const { root, desktop, app, link } = fixture(t);
   const src = path.join(root, 'node_modules/electron/dist/Electron.app/Contents');
   for (const name of ['MacOS', 'Resources']) fs.mkdirSync(path.join(src, name), { recursive: true });
-  for (const f of ['package.json', 'tools/make-dev-app.mjs', 'tools/output.mjs', 'tools/cli-i18n.mjs', 'icon/成品/哒哒猫.icns']) {
+  for (const f of ['package.json', 'tools/make-dev-app.mjs', 'tools/output.mjs', 'tools/cli-i18n.mjs',
+    'tools/shortcut-mac.mjs', 'tools/electron-archive.mjs', 'icon/成品/哒哒猫.icns']) {
     fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true });
     fs.copyFileSync(path.join(__dirname, '..', f), path.join(root, f));
   }

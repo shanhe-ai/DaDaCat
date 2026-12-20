@@ -11,7 +11,7 @@
 //
 // 包里的摆法（和 Mac 包 Resources/app 下一样的相对位置，不用 asar）：
 //   DaDaCat/DaDaCat.exe              Electron 的 electron.exe 改名，换图标和版本信息（版本见 desktop/package.json）
-//   DaDaCat/*.dll *.pak locales/ …     Electron 自带的，原样
+//   DaDaCat/*.dll *.pak locales/ …     与桌面安装保留相同的中英日语言包
 //   DaDaCat/resources/app/package.json 入口 → launcher.js
 //   DaDaCat/resources/app/launcher.js  入口小壳：把启动过程和没接住的错写进日志（%APPDATA%\typingcat-desktop\typingcat-log.txt），再进 desktop/src/boot.js
 //   DaDaCat/resources/app/desktop/…    src/、assets/、node_modules/uiohook-napi（只留 win32-x64）+ node-gyp-build
@@ -21,6 +21,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os'; import zlib from 'node:zlib';
 import { execFileSync } from 'node:child_process'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 import { pick, PROJECT_ROOT } from './pick.mjs';
+import { trimWindowsLocales } from '../tools/runtime-locales.mjs';
 import { NAME, VERSION, ELECTRON, ZIP_NAME, SETUP_NAME, copyProjectLicenses, sha256, publishArtifacts } from './release.mjs';
 
 const DIRNAME = 'DaDaCat', EXE = DIRNAME + '.exe', PUBLISHER = '哒哒猫的作者';
@@ -189,6 +190,7 @@ function stage(dir, { editExe }) {
   const tmpE = fs.mkdtempSync(path.join(path.dirname(dir), 'electron-'));
   try {
     sh('ditto', ['-x', '-k', electronZip(), tmpE]);
+    trimWindowsLocales(tmpE);
     fs.renameSync(tmpE, dir);
   } catch (e) { fs.rmSync(tmpE, { recursive: true, force: true }); throw e; }
   fs.renameSync(path.join(dir, 'electron.exe'), path.join(dir, EXE));

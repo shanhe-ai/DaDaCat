@@ -13,7 +13,7 @@ function userDesktop() {
   return dir;
 }
 
-export function needsMacApp(root, app) {
+export function needsMacApp(root, app, { desktop = false } = {}) {
   const existing = inspect(app);
   if (!existing) return true;
   const resources = path.join(app, 'Contents/Resources');
@@ -26,7 +26,10 @@ export function needsMacApp(root, app) {
   }
   // 依赖升级时替换旧外壳，正常补建快捷方式时保留已有签名。
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+  if (desktop && (!local.electronArch || ['LICENSE', 'LICENSES.chromium.html', 'version']
+    .some(file => !inspect(path.join(resources, 'electron-dist', file))?.isFile()))) return true;
   return local.electronVersion !== pkg.devDependencies.electron || local.version !== pkg.version ||
+    (local.electronArch !== undefined && local.electronArch !== process.arch) ||
     !inspect(path.join(resources, 'typingcat.icns'))?.isFile() ||
     !inspect(path.join(app, 'Contents/MacOS/Electron'))?.isFile() ||
     !fs.readFileSync(entry, 'utf8').includes(JSON.stringify(path.join(root, 'src/boot.js')));

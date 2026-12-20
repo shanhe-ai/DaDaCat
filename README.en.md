@@ -44,7 +44,7 @@ Wait for my consent before installing from source. Create a desktop shortcut
 named 哒哒猫 with the orange cat icon. Launch the app and report what you verified.
 ```
 
-**Manual setup.** Extract the source ZIP to a permanent folder. You’ll need Node.js 22.12 or newer and npm. Follow the [setup guide](docs/setup.en.md) for your platform.
+**Manual setup.** Extract the source ZIP to a permanent folder. The ZIP skips Git history to save disk space. If you already have the full source, use that copy. You’ll need Node.js 22.12 or newer and npm. Follow the [setup guide](docs/setup.en.md) for your platform.
 
 | Platform | Setup | Testing |
 | --- | --- | --- |

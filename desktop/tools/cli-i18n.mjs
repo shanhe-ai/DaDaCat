@@ -73,6 +73,16 @@ export const messages = {
     en: 'Verified the SHA-256 checksum of {name} and extracted it to {path}',
     ja: '{name} の SHA-256 チェックサムを検証し、{path} に展開しました。'
   },
+  localRuntimeOnly: {
+    zh: '桌面安装只使用本机系统和架构。要解压到指定目录或为其他平台准备运行时，请使用 npm run setup。',
+    en: 'Desktop setup targets the current OS and CPU. Use npm run setup for custom output or other platforms.',
+    ja: 'デスクトップ版のセットアップは現在の OS と CPU 用です。出力先や対象環境を指定する場合は npm run setup を使ってください。'
+  },
+  macRuntimeReady: {
+    zh: '已核对 {name} 的 SHA-256。哒哒猫在 {path}，无需另存 Electron.app。',
+    en: 'Verified the SHA-256 checksum of {name}. The app at {path} includes the runtime.',
+    ja: '{name} の SHA-256 を照合しました。{path} にランタイムが含まれています。'
+  },
   outputExists: {
     zh: '输出位置已被占用，请先检查或改用一个不存在的目录。目标为 {path}',
     en: 'The output path is in use. Check {path} or choose a new directory.',
