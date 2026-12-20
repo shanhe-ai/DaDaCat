@@ -1,5 +1,7 @@
 # 哒哒猫（DaDaCat）AI 安装指南
 
+> **源码安装默认由 Agent 创建并核对桌面快捷方式。** 用户同意后，按下方「路二」在 Mac 或 Windows 的当前用户桌面创建带橘猫图标的「哒哒猫」，确认它指向本次安装。仅调试或用户明确不要快捷方式时跳过。单独运行 `npm start` 不会创建快捷方式。
+
 **English** · Use the official [shanhe-ai/DaDaCat](https://github.com/shanhe-ai/DaDaCat) repository. Read the [source setup guide](docs/setup.en.md) together with the instructions below. Explain each step in the user's language and ask for consent before installing. The app and shortcut use the name `哒哒猫` in all languages.
 
 **日本語** · 公式リポジトリ [shanhe-ai/DaDaCat](https://github.com/shanhe-ai/DaDaCat) を使用してください。以下の手順と[ソースコードから起動するガイド](docs/setup.ja.md)をあわせて読み、利用者の言語で説明してください。インストール前に本人の同意を得てください。表示言語を変更しても、アプリとショートカットの名前は「哒哒猫」のままです。
@@ -143,7 +145,9 @@ npm start
 
 `npm run setup:desktop` 会核验 Electron 压缩包的 SHA-256。全新安装时，Apple 芯片和 Intel Mac 只在 `desktop/out/哒哒猫.app` 中保留一份解压后的运行时。Windows x64 保留 `desktop/node_modules/electron/dist/electron.exe`，精简新解压的 Chromium 语言包，保留中文、英文和日文。两种系统都保留许可文件。普通安装无需再运行开发用的 `npm run setup`。
 
-核对命令返回和启动结果。快捷方式成功与程序成功启动分开说明。用户不需要桌面入口时，用[手动运行步骤](docs/源码运行.md#手动运行不创建快捷方式)代替以上流程。遇到同名冲突不要删除或覆盖原有文件。核对并处理原因后仅运行 `npm run shortcut` 补建。系统要求访问桌面时由本人决定，没取得权限时告诉用户实际结果和备用打开方式。
+**分别报告桌面快捷方式和应用启动结果。** 查看 `npm run setup:desktop` 或 `npm run shortcut` 的输出。只有脚本确认已创建快捷方式或已有入口指向本项目，才能告诉用户下次可双击桌面的「哒哒猫」打开。
+
+遇到同名冲突时，保留原文件。桌面访问授权由用户本人决定。未能创建或核实快捷方式时，说明原因和备用打开方式，问题解决后只需运行 `npm run shortcut` 补建。用户不需要桌面入口时，用[手动运行步骤](docs/源码运行.md#手动运行不创建快捷方式)代替以上流程。
 
 `npm start` 等待本次启动的回执，最长 30 秒。按提示分别说明页面、监听和权限状态。已有实例、回执超时或报错时不要宣称启动成功，也不要反复重启。即使监听启动，仍需本人用虚构文字确认真实跟打，不要索取按键内容、录屏或原始日志。
 

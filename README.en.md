@@ -40,8 +40,10 @@ Try the **Wand toy**, drag your cat to a new spot, or turn on **Click through th
 Get DaDaCat only from https://github.com/shanhe-ai/DaDaCat
 First, read AGENTS.md and docs/setup.en.md in that repository.
 Explain the install location, downloads and permissions in English.
-Wait for my consent before installing from source. Create a desktop shortcut
-named 哒哒猫 with the orange cat icon. Launch the app and report what you verified.
+Wait for my consent before installing from source.
+Create a shortcut named 哒哒猫 on my desktop with the orange cat icon.
+Verify that it points to this installation, then launch the app.
+Report the shortcut check and the launch result separately.
 ```
 
 **Manual setup.** Extract the source ZIP to a permanent folder. The ZIP skips Git history to save disk space. If you already have the full source, use that copy. You’ll need Node.js 22.12 or newer and npm. Follow the [setup guide](docs/setup.en.md) for your platform.

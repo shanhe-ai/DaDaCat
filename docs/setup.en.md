@@ -20,8 +20,10 @@ This source preview includes Orange Tabby, Ragdoll and Silver Shaded. All three 
 Get DaDaCat only from https://github.com/shanhe-ai/DaDaCat
 First, read AGENTS.md and docs/setup.en.md in that repository.
 Explain the install location, downloads and permissions in English.
-Wait for my consent before installing from source. Create a desktop shortcut
-named 哒哒猫 with the orange cat icon. Launch the app and report what you verified.
+Wait for my consent before installing from source.
+Create a shortcut named 哒哒猫 on my desktop with the orange cat icon.
+Verify that it points to this installation, then launch the app.
+Report the shortcut check and the launch result separately.
 ```
 
 **Installing it yourself?** Run these commands in order. Stop if a step fails.
